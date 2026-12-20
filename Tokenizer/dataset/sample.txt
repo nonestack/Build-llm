@@ -1,0 +1,26 @@
+The tokenizer is the first model in the pipeline. Before a language model can
+read a sentence, the sentence has to become a list of integers. "the cat sat on
+the mat" is not text to the model; it is a handful of ids.
+
+A tokenizer decides what counts as one unit. If the unit is a whole word, the
+vocabulary explodes and rare words have nowhere to go. If the unit is a single
+character, the sequences grow too long. Byte pair encoding takes the middle
+ground: it starts from bytes and merges the most frequent neighbours, again and
+again, until the vocabulary is the size you asked for.
+
+the cat sat on the mat. the cat sat on the mat. the cat sat on the mat.
+The cat sat on the mat, and the cat looked at the mat. The mat was warm.
+the cat sat on the mat the cat sat on the mat the cat sat on the mat
+
+def train(text, vocab_size):
+    tokens = text.encode("utf-8")
+    for i in range(vocab_size):
+        stats = get_stats(tokens)
+        pair = max(stats, key=stats.get)
+        tokens = merge(tokens, pair, 256 + i)
+    return tokens
+
+Numbers: 1, 2, 3, 42, 1234, 3.14159, 100% of 2026.
+Symbols: <div class="box">, (a + b) * c, $12.50, #tag, @user.
+Mixed scripts: 안녕하세요, 你好，世界。 emoji 😉😉 and 🤖.
+Contractions: don't, can't, it's, I'm, we'll, they've, he'd.
